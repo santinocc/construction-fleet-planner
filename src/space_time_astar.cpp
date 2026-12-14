@@ -68,6 +68,8 @@ SearchResult space_time_astar(const Grid& grid, Cell start, Cell goal,
                            ? options.max_time
                            : constraints.max_time() + static_cast<int>(grid.free_cell_count()) + 1;
   const int goal_free_after = constraints.last_vertex_time(goal);
+  // Someone parks on our goal for good: we could never stay there.
+  if (goal_free_after == ConstraintSet::kNever) return result;
 
   std::vector<Node> pool;
   // Same ordering as step 2: lowest f first, then larger time (further along).

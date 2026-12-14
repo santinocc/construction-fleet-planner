@@ -22,16 +22,22 @@ add_library(cfp_core
   src/space_time_astar.cpp
   src/conflicts.cpp
   src/cbs.cpp
+  src/prioritized.cpp
 )
 target_include_directories(cfp_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
 target_compile_options(cfp_core PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
 
-# ---- Small command-line tool ----
+# ---- Command-line tools ----
 add_executable(cfp_plan apps/cfp_plan.cpp)
 target_link_libraries(cfp_plan PRIVATE cfp_core)
 target_compile_options(cfp_plan PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
+
+# ---- Benchmark: success rate and planning time vs. robot count (step 5) ----
+add_executable(cfp_bench apps/cfp_bench.cpp)
+target_link_libraries(cfp_bench PRIVATE cfp_core)
+target_compile_options(cfp_bench PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
 
 # ---- Tests ----
 if(CFP_BUILD_TESTS)
@@ -70,4 +76,9 @@ if(CFP_BUILD_TESTS)
   target_link_libraries(cfp_tests_cbs PRIVATE cfp_core GTest::gtest_main)
   target_compile_definitions(cfp_tests_cbs PRIVATE CFP_MAPS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/maps")
   gtest_discover_tests(cfp_tests_cbs)
+
+  # Prioritized planning baseline and "blocked from" constraints (step 5).
+  add_executable(cfp_tests_prioritized tests/test_prioritized.cpp)
+  target_link_libraries(cfp_tests_prioritized PRIVATE cfp_core GTest::gtest_main)
+  gtest_discover_tests(cfp_tests_prioritized)
 endif()

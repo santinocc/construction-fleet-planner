@@ -1,7 +1,11 @@
 // cfp_plan: load a site, plan each robot alone with A*, show where those
 // independent paths collide, then solve the whole fleet with CBS.
+// With --json FILE it also writes the map and both plans for
+// tools/animate.py, which draws the side-by-side animation.
 #include <exception>
+#include <fstream>
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -14,11 +18,51 @@ namespace {
 
 std::string str(cfp::Cell c) { return "(" + std::to_string(c.x) + "," + std::to_string(c.y) + ")"; }
 
+void write_paths(std::ostream& out, const std::vector<cfp::Path>& paths) {
+  out << "[";
+  for (std::size_t i = 0; i < paths.size(); ++i) {
+    out << (i ? ",\n    [" : "\n    [");
+    for (std::size_t t = 0; t < paths[i].size(); ++t) {
+      out << (t ? "," : "") << "[" << paths[i][t].x << "," << paths[i][t].y << "]";
+    }
+    out << "]";
+  }
+  out << "]";
+}
+
+// Small hand-written JSON: ids come from the site file, which only allows
+// plain tokens, so no escaping is needed.
+void write_json(const std::string& file, const cfp::Site& site, const std::vector<cfp::Path>& independent,
+                const std::vector<cfp::Path>& cbs_paths) {
+  std::ofstream out(file);
+  if (!out) throw std::runtime_error("can't write " + file);
+  out << "{\n  \"name\": \"" << site.name << "\",\n  \"width\": " << site.grid.width()
+      << ",\n  \"height\": " << site.grid.height() << ",\n  \"obstacles\": [";
+  bool first = true;
+  for (int y = 0; y < site.grid.height(); ++y)
+    for (int x = 0; x < site.grid.width(); ++x)
+      if (!site.grid.is_free({x, y})) {
+        out << (first ? "" : ",") << "[" << x << "," << y << "]";
+        first = false;
+      }
+  out << "],\n  \"robots\": [";
+  for (std::size_t i = 0; i < site.robots.size(); ++i) {
+    out << (i ? ", " : "") << "\"" << site.robots[i].id << "\"";
+  }
+  out << "],\n  \"independent\": ";
+  write_paths(out, independent);
+  out << ",\n  \"cbs\": ";
+  write_paths(out, cbs_paths);
+  out << "\n}\n";
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 2) {
-    std::cerr << "usage: cfp_plan <site file>\n";
+  std::string json_file;
+  if (argc == 4 && std::string(argv[2]) == "--json") json_file = argv[3];
+  if (argc != 2 && json_file.empty()) {
+    std::cerr << "usage: cfp_plan <site file> [--json FILE]\n";
     return 2;
   }
   try {
@@ -57,6 +101,10 @@ int main(int argc, char** argv) {
     }
     std::cout << "   total " << r.sum_of_costs << " steps, 0 collisions, " << r.high_level_expanded
               << " constraint-tree nodes, " << r.runtime_s * 1000.0 << " ms\n";
+    if (!json_file.empty()) {
+      write_json(json_file, site, independent, r.paths);
+      std::cout << "\nwrote " << json_file << "\n";
+    }
   } catch (const std::exception& e) {
     std::cerr << "error: " << e.what() << "\n";
     return 1;

@@ -40,8 +40,17 @@ void ConstraintSet::add(EdgeConstraint c) {
   max_time_ = std::max(max_time_, c.time);
 }
 
+void ConstraintSet::add_blocked_from(Cell cell, int from_time) {
+  auto [it, inserted] = blocked_from_.try_emplace(cell, from_time);
+  if (!inserted) it->second = std::min(it->second, from_time);
+  max_time_ = std::max(max_time_, from_time);
+}
+
 bool ConstraintSet::blocks_vertex(Cell cell, int time) const {
-  return vertex_.count(vertex_key(cell, time)) != 0;
+  if (vertex_.count(vertex_key(cell, time)) != 0) return true;
+  if (blocked_from_.empty()) return false;  // CBS never uses these: skip the lookup
+  const auto it = blocked_from_.find(cell);
+  return it != blocked_from_.end() && time >= it->second;
 }
 
 bool ConstraintSet::blocks_edge(Cell from, Cell to, int time) const {
@@ -49,6 +58,7 @@ bool ConstraintSet::blocks_edge(Cell from, Cell to, int time) const {
 }
 
 int ConstraintSet::last_vertex_time(Cell cell) const {
+  if (blocked_from_.count(cell) != 0) return kNever;
   const auto it = last_vertex_time_.find(cell);
   return it == last_vertex_time_.end() ? -1 : it->second;
 }
