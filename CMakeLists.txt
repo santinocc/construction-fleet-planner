@@ -20,6 +20,8 @@ add_library(cfp_core
   src/astar.cpp
   src/constraints.cpp
   src/space_time_astar.cpp
+  src/conflicts.cpp
+  src/cbs.cpp
 )
 target_include_directories(cfp_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -62,4 +64,10 @@ if(CFP_BUILD_TESTS)
   add_executable(cfp_tests_space_time tests/test_space_time_astar.cpp)
   target_link_libraries(cfp_tests_space_time PRIVATE cfp_core GTest::gtest_main)
   gtest_discover_tests(cfp_tests_space_time)
+
+  # Conflict detection and CBS (step 4).
+  add_executable(cfp_tests_cbs tests/test_cbs.cpp)
+  target_link_libraries(cfp_tests_cbs PRIVATE cfp_core GTest::gtest_main)
+  target_compile_definitions(cfp_tests_cbs PRIVATE CFP_MAPS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/maps")
+  gtest_discover_tests(cfp_tests_cbs)
 endif()
