@@ -1,0 +1,20 @@
+# Busier site with a narrow corridor between two building footprints:
+# the kind of bottleneck where independent A* paths collide.
+name site_5robots
+size 16 10
+map
+................
+.@@@@@@..@@@@@@.
+.@@@@@@..@@@@@@.
+.@@@@@@..@@@@@@.
+................
+................
+.TT..........TT.
+.TT...@@@@...TT.
+......@@@@......
+................
+robot r1 0 0 15 9
+robot r2 15 0 0 9
+robot r3 7 9 8 0
+robot r4 0 4 15 5
+robot r5 15 4 0 5

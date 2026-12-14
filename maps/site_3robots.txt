@@ -1,0 +1,16 @@
+# Small site: tower-crane base in the middle, rebar laydown on the left,
+# open excavation on the right. Three robots cross to the far side.
+name site_3robots
+size 12 8
+map
+............
+............
+..@@..TT....
+..@@..TT..@.
+..........@.
+.....@@@..@.
+............
+............
+robot r1 0 0 11 7
+robot r2 11 0 0 7
+robot r3 0 4 11 4
