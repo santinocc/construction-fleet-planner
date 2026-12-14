@@ -5,7 +5,7 @@
   <version>0.1.0</version>
   <description>ROS 2 nodes for the construction fleet planner: a planner node (CBS or prioritized planning) and a fleet simulator that plays the plan back in RViz.</description>
   <maintainer email="santinocc@users.noreply.github.com">Santino Cervera</maintainer>
-  <license>TODO</license>
+  <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

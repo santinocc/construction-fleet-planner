@@ -9,10 +9,13 @@
 //             resolution (metres per cell), time_limit_s (CBS budget).
 // Service:    ~/replan (std_srvs/Trigger) plans again with the current
 //             parameters, e.g. after `ros2 param set /planner algorithm prioritized`.
+// A bad value (unknown algorithm, resolution or time limit <= 0) is rejected
+// the moment it is set, so the node never holds a setting it can't plan with.
 #include <chrono>
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "cfp/cbs.hpp"
 #include "cfp/prioritized.hpp"
@@ -32,6 +35,26 @@ class PlannerNode : public rclcpp::Node {
     declare_parameter<std::string>("algorithm", "cbs");
     declare_parameter<double>("resolution", 1.0);
     declare_parameter<double>("time_limit_s", 5.0);
+    param_check_ = add_on_set_parameters_callback(
+        [](const std::vector<rclcpp::Parameter>& params) {
+          rcl_interfaces::msg::SetParametersResult result;
+          result.successful = true;
+          for (const auto& p : params) {
+            if (p.get_name() == "algorithm" &&
+                p.get_type() == rclcpp::ParameterType::PARAMETER_STRING &&
+                p.as_string() != "cbs" &&
+                p.as_string() != "prioritized") {
+              result.successful = false;
+              result.reason = "algorithm must be 'cbs' or 'prioritized'";
+            } else if ((p.get_name() == "resolution" || p.get_name() == "time_limit_s") &&
+                       p.get_type() == rclcpp::ParameterType::PARAMETER_DOUBLE &&
+                       p.as_double() <= 0.0) {
+              result.successful = false;
+              result.reason = p.get_name() + " must be greater than 0";
+            }
+          }
+          return result;
+        });
 
     const auto latched = rclcpp::QoS(1).reliable().transient_local();
     map_pub_ = create_publisher<nav_msgs::msg::OccupancyGrid>("site_map", latched);
@@ -142,6 +165,7 @@ class PlannerNode : public rclcpp::Node {
   rclcpp::Publisher<nav_msgs::msg::OccupancyGrid>::SharedPtr map_pub_;
   rclcpp::Publisher<FleetPlan>::SharedPtr plan_pub_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr replan_srv_;
+  OnSetParametersCallbackHandle::SharedPtr param_check_;
 };
 
 int main(int argc, char** argv) {
