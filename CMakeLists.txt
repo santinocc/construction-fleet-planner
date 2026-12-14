@@ -18,6 +18,8 @@ add_library(cfp_core
   src/grid.cpp
   src/site_loader.cpp
   src/astar.cpp
+  src/constraints.cpp
+  src/space_time_astar.cpp
 )
 target_include_directories(cfp_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -55,4 +57,9 @@ if(CFP_BUILD_TESTS)
   add_executable(cfp_tests_astar tests/test_astar.cpp)
   target_link_libraries(cfp_tests_astar PRIVATE cfp_core GTest::gtest_main)
   gtest_discover_tests(cfp_tests_astar)
+
+  # Space-time A* and constraints (step 3).
+  add_executable(cfp_tests_space_time tests/test_space_time_astar.cpp)
+  target_link_libraries(cfp_tests_space_time PRIVATE cfp_core GTest::gtest_main)
+  gtest_discover_tests(cfp_tests_space_time)
 endif()
