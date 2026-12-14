@@ -5,3 +5,6 @@ compile_commands.json
 *.swp
 .vscode/
 .idea/
+build_ros/
+install_ros/
+log_ros/
