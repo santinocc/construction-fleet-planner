@@ -90,6 +90,17 @@ TEST(AStar, StraightLineOnOpenGrid) {
   EXPECT_LE(r.expanded, 20u);
 }
 
+TEST(AStar, TieBreakingKeepsDiagonalSearchNarrow) {
+  // On an open 20x20 grid, every cell in the rectangle between the corners
+  // has the same f. Without tie-breaking A* could expand all 400 of them;
+  // preferring higher g makes it walk straight to the goal.
+  Grid g(20, 20);
+  const auto r = cfp::astar(g, {0, 0}, {19, 19});
+  ASSERT_TRUE(r.found);
+  EXPECT_EQ(r.path.size() - 1, 38u);
+  EXPECT_LE(r.expanded, 60u);
+}
+
 TEST(AStar, GoesAroundAWall) {
   // y0  .....
   // y1  .@.@.     S = start (2,2), G = goal (2,4).

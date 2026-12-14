@@ -58,6 +58,8 @@ TEST(Grid, IndexIsRowMajor) {
   EXPECT_EQ(g.index({4, 0}), 4u);
   EXPECT_EQ(g.index({0, 1}), 5u);
   EXPECT_EQ(g.index({4, 3}), 19u);
+  EXPECT_EQ(g.cell_at(19), (Cell{4, 3}));
+  EXPECT_EQ(g.cell_at(g.index({2, 1})), (Cell{2, 1}));
 }
 
 TEST(Cell, HashAndOrderingWorkInContainers) {

@@ -59,6 +59,11 @@ class Grid {
     return static_cast<std::size_t>(c.y) * static_cast<std::size_t>(width_) +
            static_cast<std::size_t>(c.x);
   }
+  // Inverse of index(): the cell stored at a row-major index.
+  Cell cell_at(std::size_t i) const {
+    return {static_cast<int>(i % static_cast<std::size_t>(width_)),
+            static_cast<int>(i / static_cast<std::size_t>(width_))};
+  }
   std::size_t cell_count() const { return blocked_.size(); }
   std::size_t free_cell_count() const;
 
