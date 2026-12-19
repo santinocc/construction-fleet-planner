@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# The C++ library, tools and unit tests. The ROS 2 nodes are not built here: they need a ROS 2
+# Jazzy install, and the README shows how to run them in Docker.
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: release
+            build_type: RelWithDebInfo
+            flags: ""
+          # AddressSanitizer and UBSan: memory errors and undefined behaviour stop the test.
+          - name: sanitizers
+            build_type: RelWithDebInfo
+            flags: "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all"
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      # GoogleTest from Ubuntu's packages, so CMake finds it and does not download it.
+      - run: sudo apt-get update && sudo apt-get install -y libgtest-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
+      - run: cmake --build build -j
+      # 4 tests at a time: the runners for public repositories have 4 cores, and the sanitizer
+      # build is several times slower.
+      - run: ctest --test-dir build --output-on-failure -j 4
+      # The command-line planner on a real site file: it exits with 1 if no plan is found.
+      - run: ./build/cfp_plan maps/site_doorway.txt

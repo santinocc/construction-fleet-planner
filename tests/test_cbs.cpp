@@ -256,10 +256,15 @@ TEST(Cbs, MatchesJointOptimumOnRandomTinySites) {
     for (std::size_t i = 0; i < k; ++i) robots.push_back({"r" + std::to_string(i), free[i], goals[i]});
 
     const int expected = JointOptimalSumOfCosts(g, robots);
-    // Default budget. A few tiny cases are genuinely hard for CBS (e.g. a
+    // Default node budget. A few tiny cases are genuinely hard for CBS (e.g. a
     // robot parked on its goal in a dead end must step aside): one needs
     // about 41,000 tree nodes. See docs/04-cbs.md.
-    const auto r = cfp::cbs(g, robots);
+    // No time limit: only the node budget may stop the search, so the result
+    // does not depend on the machine. Under AddressSanitizer the hard case
+    // took longer than the default 30 s and the test failed.
+    cfp::CbsOptions no_time_limit;
+    no_time_limit.time_limit_s = 1e9;
+    const auto r = cfp::cbs(g, robots, no_time_limit);
     SCOPED_TRACE("trial " + std::to_string(trial));
     if (expected < 0) {
       EXPECT_FALSE(r.solved);

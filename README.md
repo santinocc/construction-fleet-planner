@@ -6,6 +6,14 @@ other at doorways and between material stacks; this project plans the whole flee
 together with **Conflict-Based Search (CBS)** so that no two robots are ever in the same
 cell, or swap cells, at the same time.
 
+This is a learning project, built with Claude: Claude wrote most of the code, and I directed
+the work, reviewed it and made the decisions. I am now going through it step by step to
+learn how each part works.
+
+**Status:** Part 1 is finished: the C++ planners (A\*, space-time A\*, CBS, prioritized
+planning), the benchmarks and the ROS 2 nodes. Part 2, not started: task allocation (greedy
+vs. auction/Hungarian), a multi-threaded fleet manager, behavior trees and a Docker build.
+
 ![Left: each robot plans alone and they collide. Right: CBS plans the fleet with no collisions](docs/img/demo.gif)
 
 ## What it does
@@ -21,7 +29,8 @@ cell, or swap cells, at the same time.
 - **Benchmarks** on a 32x32 construction site from 4 to 40 robots, with a fixed time limit.
 - **ROS 2 Jazzy nodes:** a planner node publishes the site map and the fleet plan, a
   fleet simulator plays the plan back, and RViz shows the robots moving.
-- **54 unit tests** (GoogleTest), also run under AddressSanitizer and UBSan.
+- **54 unit tests** (GoogleTest), run in GitHub Actions on every push, also under
+  AddressSanitizer and UBSan.
 
 ## Results
 
