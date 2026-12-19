@@ -6,7 +6,7 @@ other at doorways and between material stacks; this project plans the whole flee
 together with **Conflict-Based Search (CBS)** so that no two robots are ever in the same
 cell, or swap cells, at the same time.
 
-This is a learning project, built with Claude: Claude wrote most of the code, and I directed
+This is a learning project, built with Claude Duet: Claude wrote most of the code, and I directed
 the work, reviewed it and made the decisions. I am now going through it step by step to
 learn how each part works.
 
